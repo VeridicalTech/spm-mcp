@@ -1,0 +1,30 @@
+# Listing copy
+
+Reusable blurbs for directories. Keep them factual; no claim that has not been
+run.
+
+## Short (≤ 200 chars)
+
+Evidence-gated memory for MCP agents. `recall` returns a gate reason and
+refuses when nothing supports the question, instead of inventing an answer.
+Per-end-user partitions; every result links to its source.
+
+## Longer
+
+SPM MCP gives an agent memory that can say "I don't know". Answers must be
+backed by a stored source: the server returns `gate_reason` and evidence refs,
+and abstains with a machine-readable reason when support is missing. Memory is
+partitioned per end user inside a tenant, so one customer's context never
+leaks into another's recall. Hosted at `https://api.spmos.ai/mcp`
+(`streamableHttp`, bearer key); a stdio relay ships in this repo for clients
+that cannot send headers.
+
+## Tags
+
+mcp, memory, context, agents, rag, personalization, multitenant
+
+## Links
+
+- Repo: https://github.com/VeridicalTech/spm-mcp
+- Signup (tracked): https://app.spmos.ai/api?utm_source=LISTING&utm_medium=directory
+- Registry: `io.github.VeridicalTech/spm-mcp`
