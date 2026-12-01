@@ -1,6 +1,6 @@
 {
   "name": "@spmos/spm-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP server for SPM memory: evidence-gated recall with per-end-user partitions.",
   "type": "module",
   "bin": {
@@ -35,5 +35,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "mcpName": "io.github.VeridicalTech/spm-mcp"
 }
