@@ -19,6 +19,13 @@ leaks into another's recall. Hosted at `https://api.spmos.ai/mcp`
 (`streamableHttp`, bearer key); a stdio relay ships in this repo for clients
 that cannot send headers.
 
+## Metric
+
+Stickiness for this listing is **a second session in the same repository**, not
+installs. The shim sends `x-spm-client: spm-mcp/<version>/repo-<hash>`, so a
+repeat visit to the same repo is countable from activity rows without storing
+paths.
+
 ## Tags
 
 mcp, memory, context, agents, rag, personalization, multitenant

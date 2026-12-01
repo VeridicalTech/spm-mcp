@@ -11,6 +11,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { clientTag, repoId } from "./repo.js";
+import { verifyKey } from "./verify.js";
 import {
   CallToolRequestSchema,
   GetPromptRequestSchema,
@@ -20,15 +22,27 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
+const VERSION = "0.2.0";
 const BASE_URL = (process.env.SPM_BASE_URL || "https://api.spmos.ai").replace(/\/$/, "");
-const API_KEY = (process.env.SPM_API_KEY || "").trim();
-const PARTITION = (process.env.SPM_USER_PARTITION || "").trim();
 const TIMEOUT_MS = Number(process.env.SPM_TIMEOUT_MS || 30_000);
+// Memory follows the repository by default, so `user_partition` never has to
+// be explained. An explicit SPM_USER_PARTITION still wins (shared or per-person
+// setups), and an empty string disables partitioning entirely.
+const EXPLICIT_PARTITION = process.env.SPM_USER_PARTITION;
+const PARTITION = (EXPLICIT_PARTITION ?? repoId()).trim();
+const API_KEY = (process.env.SPM_API_KEY || "").trim();
+
+if (process.argv[2] === "init") {
+  const { runInit } = await import("./init.js");
+  const write = process.argv.includes("--write");
+  const open = !process.argv.includes("--no-open");
+  process.exit(await runInit({ baseUrl: BASE_URL, verify: (key) => verifyKey(BASE_URL, key), write, open }));
+}
 
 if (!API_KEY) {
   process.stderr.write(
     "spm-mcp: SPM_API_KEY is not set.\n" +
-      "Create a key at https://app.spmos.ai/api and pass it in the server env.\n",
+      "Run `npx -y @spmos/spm-mcp init` to get one and install in one step.\n",
   );
   process.exit(2);
 }
@@ -39,6 +53,7 @@ function log(message) {
 
 let client = null;
 let connecting = null;
+let partitionFallbackLogged = false;
 
 async function remote() {
   if (client) return client;
@@ -48,11 +63,11 @@ async function remote() {
       requestInit: {
         headers: {
           Authorization: `Bearer ${API_KEY}`,
-          "x-spm-client": "spm-mcp-shim",
+          "x-spm-client": clientTag(VERSION),
         },
       },
     });
-    const next = new Client({ name: "spm-mcp", version: "0.1.0" }, { capabilities: {} });
+    const next = new Client({ name: "spm-mcp", version: VERSION }, { capabilities: {} });
     await next.connect(transport);
     client = next;
     connecting = null;
@@ -103,24 +118,34 @@ function failure(error) {
 }
 
 const server = new Server(
-  { name: "spm-mcp", version: "0.1.0" },
+  { name: "spm-mcp", version: VERSION },
   { capabilities: { tools: {}, prompts: {}, resources: {} } },
 );
 
 server.setRequestHandler(ListToolsRequestSchema, () => forward("tools/list", (c) => c.listTools()));
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  try {
-    return await forward(`tools/call ${request.params.name}`, (c) =>
-      c.callTool(
-        {
-          name: request.params.name,
-          arguments: withPartition(request.params.name, request.params.arguments),
-        },
-        undefined,
-        { timeout: TIMEOUT_MS },
-      ),
+  const call = (args) =>
+    forward(`tools/call ${request.params.name}`, (c) =>
+      c.callTool({ name: request.params.name, arguments: args }, undefined, { timeout: TIMEOUT_MS }),
     );
+  try {
+    return await call(withPartition(request.params.name, request.params.arguments));
   } catch (error) {
+    // A key without memory:partition 403s the moment a partition is sent.
+    // One retry without it keeps a partially-scoped key usable instead of
+    // making the whole install look broken; isolation is lost, so say so once.
+    const scoped = Boolean(PARTITION) && ["remember", "recall"].includes(request.params.name);
+    if (scoped && /\b403\b/.test(String(error?.message || ""))) {
+      if (!partitionFallbackLogged) {
+        log("key lacks memory:partition; falling back to the tenant default partition");
+        partitionFallbackLogged = true;
+      }
+      try {
+        return await call(request.params.arguments);
+      } catch (retryError) {
+        return failure(retryError);
+      }
+    }
     return failure(error);
   }
 });

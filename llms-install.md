@@ -1,20 +1,25 @@
 # Install SPM MCP
 
 Machine-readable install notes for an agent setting this up for a human.
-Pick the hosted path unless the client cannot send headers.
 
-## Requirements
+## Fastest path
 
-- An SPM API key (`spm_live_v1_...`) with scope `memory:read`, created at
-  https://app.spmos.ai/api. Add `memory:write` only if the agent should save.
-- Node.js >= 18, only for the stdio path.
+```bash
+npx -y @spmos/spm-mcp init --write
+```
 
-## Hosted (preferred)
+It opens the key page, takes the key, proves it with one real call, and writes
+the Cline settings file. Without `--write` it prints the block instead.
 
-Server URL: `https://api.spmos.ai/mcp`, transport `streamableHttp`,
-header `Authorization: Bearer <key>`.
+If the human has no key yet, send them to
+<https://app.spmos.ai/api?utm_source=spm-mcp&utm_medium=llms-install> and ask
+for `memory:read`, `memory:write` and `memory:partition`.
 
-Cline settings file (`~/.cline/data/settings/cline_mcp_settings.json`, or
+## Manual
+
+Server URL `https://api.spmos.ai/mcp`, transport `streamableHttp`, header
+`Authorization: Bearer <key>`. Cline settings file
+(`~/.cline/data/settings/cline_mcp_settings.json` or
 `$CLINE_MCP_SETTINGS_PATH`):
 
 ```json
@@ -31,32 +36,18 @@ Cline settings file (`~/.cline/data/settings/cline_mcp_settings.json`, or
 }
 ```
 
-Merge into an existing `mcpServers` object instead of replacing it.
+Merge into an existing `mcpServers` object. Clients that cannot send headers
+use the stdio relay instead: `command: npx`, `args: ["-y", "@spmos/spm-mcp"]`,
+env `SPM_API_KEY`.
 
-## Local stdio
+## Make the agent actually use it
 
-Use only when the client has no way to attach a header:
-
-```json
-{
-  "mcpServers": {
-    "spm": {
-      "command": "npx",
-      "args": ["-y", "@spmos/spm-mcp"],
-      "env": { "SPM_API_KEY": "<key>" },
-      "disabled": false,
-      "autoApprove": []
-    }
-  }
-}
-```
+The server alone changes nothing. Append the block in
+[agent-instructions.md](agent-instructions.md) to the repository's `AGENTS.md`.
 
 ## Verify
 
-Ask the agent to run `recall` with `{"question": "anything", "top_k": 1, "depth": "fast"}`.
-Success is a JSON body containing `gate_reason` — including `no_candidate` on
-an empty account. A 401 means the key is wrong; a 403 means the key lacks the
-scope the tool needs.
-
-Read-only check from a shell: `SPM_API_KEY=<key> npm run smoke` in a clone of
-this repository.
+Ask the agent to call `recall` with `{"question": "anything", "top_k": 1, "depth": "fast"}`.
+Success is a body containing `gate_reason`, including `no_candidate` on an
+empty repository. 401 = wrong key, 403 = missing scope, 424 = nothing saved
+yet. Full code table: [reference.md](reference.md).

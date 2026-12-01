@@ -18,7 +18,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci || npm install
       - run: node --check src/index.js
-      - run: node --check test/smoke.mjs
+      - run: npm test
 
   smoke:
     # Read-only against the hosted plane; skipped when the key secret is absent
