@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.VeridicalTech/spm-mcp",
+  "title": "SPM MCP",
+  "description": "Evidence-gated memory for agents: recall returns a gate reason and refuses instead of guessing, with per-end-user partitions and source links.",
+  "version": "0.1.0",
+  "websiteUrl": "https://spmos.ai",
+  "repository": { "url": "https://github.com/VeridicalTech/spm-mcp", "source": "github" },
+  "remotes": [
+    { "type": "streamable-http", "url": "https://api.spmos.ai/mcp" }
+  ]
+}
