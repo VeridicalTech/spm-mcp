@@ -18,7 +18,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/init.test.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "keywords": [

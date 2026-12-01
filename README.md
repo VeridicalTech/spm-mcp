@@ -81,7 +81,7 @@ arguments. Parameters, result shape and failure codes:
 
 ```bash
 npm install
-node --test test/              # unit tests, no network
+npm test                       # unit tests, no network
 SPM_API_KEY=spm_live_v1_... npm run smoke   # read-only, one real recall
 ```
 
