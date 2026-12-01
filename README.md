@@ -46,22 +46,19 @@ claude mcp add --transport http spm https://api.spmos.ai/mcp \
 
 ## Connect (local stdio)
 
-For clients that can only run a command (installed from git; newer npm disables git
-fetches by default, hence `--allow-git=all`):
+For clients that can only run a command (from npm):
 
 ```json
 {
   "mcpServers": {
     "spm": {
       "command": "npx",
-      "args": ["-y", "--allow-git=all", "github:VeridicalTech/spm-mcp"],
+      "args": ["-y", "@spmos/spm-mcp"],
       "env": { "SPM_API_KEY": "spm_live_v1_YOUR_KEY" }
     }
   }
 }
 ```
-
-Once the npm name exists this becomes `npx -y @spmos/spm-mcp`.
 
 Optional: `SPM_USER_PARTITION` pins every recall and write to one end user,
 `SPM_BASE_URL` points at another deployment.
