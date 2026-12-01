@@ -46,14 +46,15 @@ claude mcp add --transport http spm https://api.spmos.ai/mcp \
 
 ## Connect (local stdio)
 
-For clients that can only run a command:
+For clients that can only run a command (installed from git until the npm
+name is published):
 
 ```json
 {
   "mcpServers": {
     "spm": {
       "command": "npx",
-      "args": ["-y", "@spmos/spm-mcp"],
+      "args": ["-y", "github:VeridicalTech/spm-mcp"],
       "env": { "SPM_API_KEY": "spm_live_v1_YOUR_KEY" }
     }
   }

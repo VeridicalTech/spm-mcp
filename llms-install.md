@@ -42,7 +42,7 @@ Use only when the client has no way to attach a header:
   "mcpServers": {
     "spm": {
       "command": "npx",
-      "args": ["-y", "@spmos/spm-mcp"],
+      "args": ["-y", "github:VeridicalTech/spm-mcp"],
       "env": { "SPM_API_KEY": "<key>" },
       "disabled": false,
       "autoApprove": []
