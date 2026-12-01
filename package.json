@@ -1,0 +1,20 @@
+{
+  "name": "@spmos/spm-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for SPM memory: evidence-gated recall with per-end-user partitions.",
+  "type": "module",
+  "bin": { "spm-mcp": "src/index.js" },
+  "files": ["src", "README.md", "llms-install.md", "SECURITY.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "smoke": "node test/smoke.mjs"
+  },
+  "keywords": ["mcp", "memory", "agents", "spm", "context"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/VeridicalTech/spm-mcp.git" },
+  "homepage": "https://spmos.ai",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {}
+}

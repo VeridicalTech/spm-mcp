@@ -1,0 +1,36 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci || npm install
+      - run: node --check src/index.js
+      - run: node --check test/smoke.mjs
+
+  smoke:
+    # Read-only against the hosted plane; skipped when the key secret is absent
+    # (forks) so the job stays green without inventing a result.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci || npm install
+      - if: ${{ env.SPM_API_KEY != '' }}
+        env:
+          SPM_API_KEY: ${{ secrets.SPM_SMOKE_KEY }}
+        run: npm run smoke
