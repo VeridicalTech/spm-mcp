@@ -82,6 +82,14 @@ Aliases `add_memory`, `search_memory`, `delete_memory` take the same
 arguments. Parameters, result shape and failure codes:
 [docs/reference.md](docs/reference.md).
 
+## Self-hosted
+
+The same tools run offline against [SPM Lite](https://github.com/VeridicalTech/spm-lite):
+Postgres with pgvector and a bundled embedding model, no account, no
+telemetry. The stack serves `/mcp` on loopback and `bin/spm-local endpoint`
+prints the URL and the bearer. Point `SPM_BASE_URL` at it and use that bearer
+as `SPM_API_KEY`.
+
 ## Development
 
 ```bash
