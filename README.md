@@ -9,7 +9,9 @@ npx -y @spmos/spm-mcp init
 ```
 
 One command. It opens the key page, takes the key once, proves it with a real
-call, and writes the client config (`--write`) or prints it. Then paste
+call, and writes the client config (`--write`) or prints it. The default entry
+runs this package as a local stdio shim; `--direct` writes the hosted
+`streamableHttp` entry instead. Then paste
 [the agent instructions](docs/agent-instructions.md) into `AGENTS.md`.
 
 That is the whole first run. The next session in this repository starts with
@@ -24,6 +26,9 @@ something plausible. `remember` saves a decision idempotently.
 Memory follows the repository: the checkout path or git remote is hashed into
 a partition, so two sessions here share context and two different repositories
 never mix. Nothing to configure.
+
+Set `SPM_OTLP_ENDPOINT` and each call also emits an OpenTelemetry GenAI memory
+span (OTLP/HTTP). See [docs/tracing.md](docs/tracing.md).
 
 ## Install without `init`
 

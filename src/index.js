@@ -12,6 +12,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { clientTag, repoId } from "./repo.js";
+import { startMemorySpan } from "./trace.js";
 import { verifyKey } from "./verify.js";
 import {
   CallToolRequestSchema,
@@ -36,7 +37,8 @@ if (process.argv[2] === "init") {
   const { runInit } = await import("./init.js");
   const write = process.argv.includes("--write");
   const open = !process.argv.includes("--no-open");
-  process.exit(await runInit({ baseUrl: BASE_URL, verify: (key) => verifyKey(BASE_URL, key), write, open }));
+  const direct = process.argv.includes("--direct");
+  process.exit(await runInit({ baseUrl: BASE_URL, verify: (key) => verifyKey(BASE_URL, key), write, open, direct }));
 }
 
 if (!API_KEY) {
@@ -123,13 +125,34 @@ const server = new Server(
 );
 
 server.setRequestHandler(ListToolsRequestSchema, () => forward("tools/list", (c) => c.listTools()));
+function resultFields(result) {
+  try {
+    return JSON.parse(result?.content?.[0]?.text || "{}");
+  } catch {
+    return {};
+  }
+}
+
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const name = request.params.name;
+  const span = startMemorySpan(name, {
+    context: request.params._meta,
+    storeId: PARTITION,
+    query: request.params.arguments?.question || request.params.arguments?.query,
+  });
+  const finish = (outcome) => span(outcome);
   const call = (args) =>
-    forward(`tools/call ${request.params.name}`, (c) =>
-      c.callTool({ name: request.params.name, arguments: args }, undefined, { timeout: TIMEOUT_MS }),
+    forward(`tools/call ${name}`, (c) =>
+      c.callTool({ name, arguments: args }, undefined, { timeout: TIMEOUT_MS }),
     );
   try {
-    return await call(withPartition(request.params.name, request.params.arguments));
+    const result = await call(withPartition(name, request.params.arguments));
+    const fields = resultFields(result);
+    finish({
+      recordCount: name === "recall" && Number.isInteger(fields.evidence_count) ? fields.evidence_count : undefined,
+      recordId: name === "delete" ? request.params.arguments?.source_id : undefined,
+    });
+    return result;
   } catch (error) {
     // A key without memory:partition 403s the moment a partition is sent.
     // One retry without it keeps a partially-scoped key usable instead of
@@ -141,11 +164,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         partitionFallbackLogged = true;
       }
       try {
-        return await call(request.params.arguments);
+        const result = await call(request.params.arguments);
+        finish({ recordId: name === "delete" ? request.params.arguments?.source_id : undefined });
+        return result;
       } catch (retryError) {
+        finish({ error: retryError?.message || String(retryError) });
         return failure(retryError);
       }
     }
+    finish({ error: error?.message || String(error) });
     return failure(error);
   }
 });

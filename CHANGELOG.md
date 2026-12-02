@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — memory spans, shim by default
+
+- `init` installs the stdio shim by default; `--direct` keeps the old
+  `streamableHttp` entry for clients that cannot run a command. The shim is the
+  only transport that can emit tracing.
+- OpenTelemetry GenAI memory spans: `search_memory`, `upsert_memory`,
+  `delete_memory` with `gen_ai.operation.name`, `gen_ai.provider.name` and
+  `gen_ai.memory.store.id`; `record.count` on recall, `record.id` on delete.
+- `SPM_OTLP_ENDPOINT` (plus `SPM_OTLP_HEADERS`) exports OTLP/HTTP JSON. Bounded
+  queue, drop-oldest, 2 s exit flush; a dead collector never fails a call.
+- Content stays off unless `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` is set.
+- A W3C `traceparent` in the request `_meta` becomes the parent span; malformed
+  values start a fresh trace. Clients that do not send `_meta` still get spans,
+  just not a joined trace.
+
 ## 0.2.0 — first run, not a tool list
 
 - `init`: one command from no key to installed — opens the tagged key page,

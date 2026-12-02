@@ -3,7 +3,7 @@
   "name": "io.github.VeridicalTech/spm-mcp",
   "title": "SPM MCP",
   "description": "Memory that refuses with a reason instead of guessing; partitioned per end user.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "websiteUrl": "https://spmos.ai",
   "repository": {
     "url": "https://github.com/VeridicalTech/spm-mcp",
@@ -20,7 +20,7 @@
       "registryType": "npm",
       "registry": "https://registry.npmjs.org",
       "identifier": "@spmos/spm-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": {
         "type": "stdio"
       },

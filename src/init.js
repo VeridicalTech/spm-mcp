@@ -29,11 +29,28 @@ export function clineSettingsPath(env = process.env) {
   return env.CLINE_MCP_SETTINGS_PATH || join(homedir(), ".cline", "data", "settings", "cline_mcp_settings.json");
 }
 
-export function clineEntry(key, baseUrl) {
+const DEFAULT_BASE = "https://api.spmos.ai";
+
+// stdio by default: it keeps the key out of client configs and is the only
+// transport where the shim can emit tracing spans. `direct` is for clients
+// that cannot run a command and for users who prefer no local process.
+export function clineEntry(key, baseUrl, { direct = false } = {}) {
+  if (direct) {
+    return {
+      type: "streamableHttp",
+      url: `${baseUrl}/mcp`,
+      headers: { Authorization: `Bearer ${key}` },
+      disabled: false,
+      autoApprove: [],
+    };
+  }
   return {
-    type: "streamableHttp",
-    url: `${baseUrl}/mcp`,
-    headers: { Authorization: `Bearer ${key}` },
+    command: "npx",
+    args: ["-y", "@spmos/spm-mcp"],
+    env: {
+      SPM_API_KEY: key,
+      ...(baseUrl && baseUrl !== DEFAULT_BASE ? { SPM_BASE_URL: baseUrl } : {}),
+    },
     disabled: false,
     autoApprove: [],
   };
@@ -49,14 +66,14 @@ function openBrowser(url) {
   execFile(command, args, () => {});
 }
 
-export async function mergeClineSettings(path, key, baseUrl) {
+export async function mergeClineSettings(path, key, baseUrl, options = {}) {
   let settings = { mcpServers: {} };
   try {
     settings = JSON.parse(await readFile(path, "utf8"));
   } catch {
     // Missing or malformed file: start clean rather than overwrite silently.
   }
-  settings.mcpServers = { ...(settings.mcpServers || {}), spm: clineEntry(key, baseUrl) };
+  settings.mcpServers = { ...(settings.mcpServers || {}), spm: clineEntry(key, baseUrl, options) };
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, `${JSON.stringify(settings, null, 2)}\n`);
   return path;
@@ -72,6 +89,7 @@ export async function runInit({
   cwd = process.cwd(),
   write = false,
   open = true,
+  direct = false,
   stdin = process.stdin,
   stdout = process.stdout,
 } = {}) {
@@ -100,10 +118,10 @@ export async function runInit({
   stdout.write("ok.\n");
 
   if (write) {
-    const path = await mergeClineSettings(clineSettingsPath(), key, baseUrl);
+    const path = await mergeClineSettings(clineSettingsPath(), key, baseUrl, { direct });
     stdout.write(`\nAdded to ${path}\n`);
   } else {
-    stdout.write(`\nAdd this to your MCP client:\n\n${JSON.stringify({ mcpServers: { spm: clineEntry(key, baseUrl) } }, null, 2)}\n`);
+    stdout.write(`\nAdd this to your MCP client:\n\n${JSON.stringify({ mcpServers: { spm: clineEntry(key, baseUrl, { direct }) } }, null, 2)}\n`);
   }
 
   stdout.write(

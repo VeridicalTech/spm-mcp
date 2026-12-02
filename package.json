@@ -1,6 +1,6 @@
 {
   "name": "@spmos/spm-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for SPM memory: evidence-gated recall with per-end-user partitions.",
   "type": "module",
   "bin": {
@@ -18,7 +18,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test test/init.test.mjs",
+    "test": "node --test test/init.test.mjs test/trace.test.mjs",
     "smoke": "node test/smoke.mjs"
   },
   "keywords": [

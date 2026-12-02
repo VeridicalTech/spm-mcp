@@ -97,6 +97,24 @@ test("a verified key prints a usable block", async () => {
   assert.equal(code, 0);
   const raw = io.text();
   const printed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
+  assert.equal(printed.mcpServers.spm.command, "npx");
+  assert.deepEqual(printed.mcpServers.spm.args, ["-y", "@spmos/spm-mcp"]);
+  assert.equal(printed.mcpServers.spm.env.SPM_API_KEY, KEY);
+  assert.equal(printed.mcpServers.spm.env.SPM_BASE_URL, "https://example.test");
+});
+
+test("--direct still prints the HTTP entry", async () => {
+  const io = fakeIo(KEY);
+  const code = await runInit({
+    baseUrl: "https://example.test",
+    verify: async () => ({ ok: true }),
+    open: false,
+    direct: true,
+    ...io,
+  });
+  assert.equal(code, 0);
+  const raw = io.text();
+  const printed = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
   assert.equal(printed.mcpServers.spm.headers.Authorization, `Bearer ${KEY}`);
 });
 
