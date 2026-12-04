@@ -23,13 +23,19 @@ the agent already knowing what this one decided.
 with a reason (`no_candidate`, `no_semantic_support`) instead of inventing
 something plausible. `remember` saves a decision idempotently.
 
-Beyond memory, the relay exposes the current owner-control and hand-off tools:
-`lesson_list`, `lesson_propose`, `lesson_review`, `session_commit`,
-`session_distill`, `skill_list`, `skill_apply`, `skill_create`,
-`skill_publish`, `team_list`, `team_create`, `team_member_add`,
-`team_partition_add`, `agent_heartbeat`, `agent_list`, `artifact_add`,
-`case_timeline`, `delegate_key` and `usage`. They forward to the same `/mcp`
-server and need the matching key scopes.
+## Beyond memory
+
+The hosted relay also exposes these tool groups:
+
+- **Lessons:** list, propose, and review lessons.
+- **Sessions:** commit sessions and distill lesson proposals.
+- **Skills:** list, apply, create, and publish skills.
+- **Teams:** list teams, create teams, and manage members and partitions.
+- **Delegation:** mint a narrower key for a sub-agent.
+- **Usage:** read account usage, agent presence, artifacts, and case timelines.
+
+These tools need the matching key scopes. Their responses use the same JSON
+shapes as the corresponding `/v2` endpoints.
 
 Memory follows the repository: the checkout path or git remote is hashed into
 a partition, so two sessions here share context and two different repositories
