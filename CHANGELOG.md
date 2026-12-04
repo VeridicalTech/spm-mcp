@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-04
+
+- Relay the new lesson, session, skill, team, artifact, delegation and usage tools.
+- Inject the repository partition into those tools like remember/recall.
+
 ## 0.3.0 — memory spans, shim by default
 
 - `init` installs the stdio shim by default; `--direct` keeps the old

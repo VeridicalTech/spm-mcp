@@ -23,7 +23,7 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.1";
 const BASE_URL = (process.env.SPM_BASE_URL || "https://api.spmos.ai").replace(/\/$/, "");
 const TIMEOUT_MS = Number(process.env.SPM_TIMEOUT_MS || 30_000);
 // Memory follows the repository by default, so `user_partition` never has to
@@ -99,9 +99,24 @@ async function forward(label, run) {
   }
 }
 
+// Tools whose first-class argument is the repository partition.
+const PARTITIONED_TOOLS = new Set([
+  "remember",
+  "recall",
+  "lesson_list",
+  "lesson_propose",
+  "lesson_review",
+  "session_commit",
+  "session_distill",
+  "skill_apply",
+  "skill_create",
+  "artifact_add",
+  "delegate_key",
+]);
+
 function withPartition(name, args) {
   if (!PARTITION) return args;
-  if (name === "remember" || name === "recall") {
+  if (PARTITIONED_TOOLS.has(name)) {
     return { user_partition: PARTITION, ...(args || {}) };
   }
   return args;
@@ -157,7 +172,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     // A key without memory:partition 403s the moment a partition is sent.
     // One retry without it keeps a partially-scoped key usable instead of
     // making the whole install look broken; isolation is lost, so say so once.
-    const scoped = Boolean(PARTITION) && ["remember", "recall"].includes(request.params.name);
+    const scoped = Boolean(PARTITION) && PARTITIONED_TOOLS.has(request.params.name);
     if (scoped && /\b403\b/.test(String(error?.message || ""))) {
       if (!partitionFallbackLogged) {
         log("key lacks memory:partition; falling back to the tenant default partition");
