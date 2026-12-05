@@ -85,6 +85,11 @@ the server falls back to one shared partition and says so once on stderr.
 `SPM_USER_PARTITION` overrides the derived one, `SPM_BASE_URL` points at
 another deployment.
 
+A revoked key stops working immediately. Tokens obtained through the hosted
+OAuth flow are bound to the key that authorized them and die with it. A `429`
+means the edge window (120 requests a minute per client IP) or the plan
+allowance is full; honor `Retry-After` instead of retrying in a tight loop.
+
 ## Tools
 
 | Tool | Scope | Notes |
