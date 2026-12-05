@@ -1,6 +1,6 @@
 {
   "name": "@spmos/spm-mcp",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "MCP server for SPM memory: evidence-gated recall with per-end-user partitions.",
   "type": "module",
   "bin": {

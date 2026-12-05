@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 — 2026-12-05
+
+- Document `team_delete` alongside the other team tools.
+
 ## 0.3.1 — 2026-12-04
 
 - Relay the new lesson, session, skill, team, artifact, delegation and usage tools.

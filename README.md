@@ -28,10 +28,13 @@ something plausible. `remember` saves a decision idempotently.
 The hosted relay also exposes these tool groups:
 
 - **Lessons:** list, propose, and review lessons.
-- **Sessions:** commit sessions and distill lesson proposals.
+- **Sessions:** commit sessions and distill lesson proposals; refused turns are
+  reported by index and code.
 - **Skills:** list, apply, create, and publish skills.
-- **Teams:** list teams, create teams, and manage members and partitions.
-- **Delegation:** mint a narrower key for a sub-agent.
+- **Teams:** list teams, create teams, manage members and partitions, and
+  delete a team.
+- **Delegation:** mint a narrower key for a sub-agent. Scope names may also be
+  the tool names `read`, `remember` and `delete`.
 - **Usage:** read account usage, agent presence, artifacts, and case timelines.
 
 These tools need the matching key scopes. Their responses use the same JSON
