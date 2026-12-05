@@ -100,6 +100,11 @@ allowance is full; honor `Retry-After` instead of retrying in a tight loop.
 | `read` | `memory:read` | Original text for a ref, with truncation counts. |
 | `delete` | `memory:delete` | Removes a source and everything derived from it. |
 
+`idempotency_key` must be 8–128 characters; the same key on a retry does not
+write or delete twice. `delete` answers `status: "not_found"` with the id in
+`not_found[]` for a missing or already-purged source, matching `status`/`read`,
+so a retry is safe. Finished agents can be removed with `agent_delete`.
+
 Aliases `add_memory`, `search_memory`, `delete_memory` take the same
 arguments. Parameters, result shape and failure codes:
 [docs/reference.md](docs/reference.md).
